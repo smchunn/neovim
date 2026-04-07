@@ -10854,6 +10854,25 @@ local options = {
       type = 'boolean',
     },
     {
+      cb = 'did_set_wrapwidth',
+      defaults = 0,
+      desc = [=[
+        Maximum number of text display cells to use when wrapping with
+        'wrap'.  When zero, wrapping uses the full available text width of the
+        window.  When greater than zero and the window is wider than this
+        value, wrapped screen lines will be limited to this many text cells.
+        If the window is narrower than this value, wrapping behaves like
+        regular 'wrap'.
+        This option only affects display.  It does not insert line breaks;
+        see 'textwidth' and 'wrapmargin' for that.
+      ]=],
+      full_name = 'wrapwidth',
+      redraw = { 'current_window' },
+      scope = { 'win' },
+      short_desc = N_('maximum text width used for screen-line wrapping'),
+      type = 'number',
+    },
+    {
       abbreviation = 'wm',
       defaults = 0,
       desc = [=[

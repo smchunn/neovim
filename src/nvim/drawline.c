@@ -193,9 +193,8 @@ static void margin_columns_win(win_T *wp, int *left_col, int *right_col)
   static int prev_left_col;
   static int prev_right_col;
 
-  int cur_col_off = win_col_off(wp);
-  int width1 = wp->w_view_width - cur_col_off;
-  int width2 = width1 + win_col_off2(wp);
+  int width1 = win_wrap_text_width(wp);
+  int width2 = win_wrap_width2(wp);
 
   if (saved_w_virtcol == wp->w_virtcol && prev_wp == wp
       && prev_width1 == width1 && prev_width2 == width2) {
@@ -1066,6 +1065,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
 
   const bool is_wrapped = wp->w_p_wrap
                           && !has_fold;       // Never wrap folded lines
+  const int text_end_col = is_wrapped ? win_wrap_width(wp) : view_width;
 
   int saved_attr2 = 0;                  // char_attr saved for n_attr
   int n_attr3 = 0;                      // chars with overruling special attr
@@ -1789,8 +1789,8 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
         decor_redraw_col(wp, (colnr_T)(ptr - line) - 1, wlv.off, true, &decor_state,
                          decor_provider_end_col - 1);
       }
-      if (wlv.col >= view_width) {
-        wlv.col = wlv.off = view_width;
+      if (wlv.col >= text_end_col) {
+        wlv.col = wlv.off = text_end_col;
         goto end_check;
       }
     }
@@ -1995,17 +1995,17 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
     }
 
     // Draw 'fold' fillchar after 'foldtext', or after 'eol' listchar for transparent 'foldtext'.
-    if (draw_folded && wlv.n_extra == 0 && wlv.col < view_width
+    if (draw_folded && wlv.n_extra == 0 && wlv.col < text_end_col
         && (has_foldtext || (*ptr == NUL && (!wp->w_p_list || !lcs_eol_todo || lcs_eol == NUL)))) {
       // Fill rest of line with 'fold'.
       wlv.sc_extra = wp->w_p_fcs_chars.fold;
       wlv.sc_final = NUL;
-      wlv.n_extra = view_width - wlv.col;
+      wlv.n_extra = text_end_col - wlv.col;
       // Don't continue search highlighting past the first filler char.
       search_attr = 0;
     }
 
-    if (draw_folded && wlv.n_extra != 0 && wlv.col >= view_width) {
+    if (draw_folded && wlv.n_extra != 0 && wlv.col >= text_end_col) {
       // Truncate the folding.
       wlv.n_extra = 0;
     }
@@ -2035,7 +2035,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
 
         // If a double-width char doesn't fit display a '>' in the last column.
         // Don't advance the pointer but put the character at the start of the next line.
-        if (wlv.col >= view_width - 1 && schar_cells(mb_schar) == 2) {
+        if (wlv.col >= text_end_col - 1 && schar_cells(mb_schar) == 2) {
           mb_c = '>';
           mb_l = 1;
           mb_schar = schar_from_ascii(mb_c);
@@ -2108,7 +2108,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
       // initialize these.
       mb_c = ' ';
       mb_schar = schar_from_ascii(' ');
-    } else if (has_foldtext || (has_fold && wlv.col >= view_width)) {
+    } else if (has_foldtext || (has_fold && wlv.col >= text_end_col)) {
       // skip writing the buffer line itself
       mb_schar = NUL;
     } else {
@@ -2158,7 +2158,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
       // If a double-width char doesn't fit display a '>' in the
       // last column; the character is displayed at the start of the
       // next line.
-      if (wlv.col >= view_width - 1 && schar_cells(mb_schar) == 2) {
+      if (wlv.col >= text_end_col - 1 && schar_cells(mb_schar) == 2) {
         mb_schar = schar_from_ascii('>');
         mb_c = '>';
         mb_l = 1;
@@ -2341,7 +2341,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
             search_attr = 0;
           }
 
-          if (mb_c == TAB && wlv.n_extra + wlv.col > view_width) {
+          if (mb_c == TAB && wlv.n_extra + wlv.col > text_end_col) {
             wlv.n_extra = tabstop_padding(wlv.vcol, wp->w_buffer->b_p_ts,
                                           wp->w_buffer->b_p_vts_array) - 1;
           }
@@ -2757,7 +2757,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
               || prevcol_hl_flag)) {
         int n = 0;
 
-        if (wlv.col >= view_width) {
+        if (wlv.col >= text_end_col) {
           n = -1;
         }
         if (n != 0) {
@@ -3086,7 +3086,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
       wlv.char_attr = saved_attr2;
     }
 
-    if (has_decor && wlv.filler_todo <= 0 && wlv.col >= view_width) {
+    if (has_decor && wlv.filler_todo <= 0 && wlv.col >= text_end_col) {
       // At the end of screen line: might need to peek for decorations just after
       // this position.
       if (is_wrapped && wlv.n_extra == 0) {
@@ -3105,7 +3105,7 @@ int win_line(win_T *wp, linenr_T lnum, int startrow, int endrow, int col_rows, b
 end_check:
     // At end of screen line and there is more to come: Display the line
     // so far.  If there is no more to display it is caught above.
-    if (wlv.col >= view_width && (!has_foldtext || virt_line_index >= 0)
+    if (wlv.col >= text_end_col && (!has_foldtext || virt_line_index >= 0)
         && (wlv.col <= leftcols_width
             || *ptr != NUL
             || wlv.filler_todo > 0
@@ -3270,8 +3270,8 @@ static int decor_providers_setup(int rows_to_draw, bool draw_from_line_start, li
   // the effects of 'linebreak', 'breakindent', etc.
   int rem_vcols;
   if (wp->w_p_wrap) {
-    int width = wp->w_view_width - win_col_off(wp);
-    int width2 = width + win_col_off2(wp);
+    int width = win_wrap_text_width(wp);
+    int width2 = win_wrap_width2(wp);
 
     int first_row_width = draw_from_line_start ? width : width2;
     rem_vcols = first_row_width + (rows_to_draw - 1) * width2;

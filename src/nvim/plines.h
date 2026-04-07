@@ -95,3 +95,7 @@ static inline int win_linetabsize(win_T *wp, linenr_T lnum, char *line, colnr_T 
 enum {
   GETVCOL_END_EXCL_LBR = 1,
 };
+
+int win_wrap_text_width(win_T *wp) FUNC_ATTR_PURE FUNC_ATTR_WARN_UNUSED_RESULT;
+int win_wrap_width(win_T *wp) FUNC_ATTR_PURE FUNC_ATTR_WARN_UNUSED_RESULT;
+int win_wrap_width2(win_T *wp) FUNC_ATTR_PURE FUNC_ATTR_WARN_UNUSED_RESULT;

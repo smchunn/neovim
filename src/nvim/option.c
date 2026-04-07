@@ -2898,6 +2898,12 @@ static const char *did_set_wrap(optset_T *args)
   return NULL;
 }
 
+/// Process the updated 'wrapwidth' option value.
+static const char *did_set_wrapwidth(optset_T *args)
+{
+  return did_set_wrap(args);
+}
+
 /// Process the new 'chistory' or 'lhistory' option value. 'chistory' will
 /// be used if args->os_varp is the same as p_chi, else 'lhistory'.
 static const char *did_set_xhistory(optset_T *args)
@@ -3070,6 +3076,11 @@ static const char *validate_num_option(OptIndex opt_idx, OptInt *newval, char *e
       return e_positive;
     } else if (p_wmw > value) {
       return e_winwidth;
+    }
+    break;
+  case kOptWrapwidth:
+    if (value < 0) {
+      return e_positive;
     }
     break;
   case kOptWinminwidth:
@@ -4873,6 +4884,8 @@ void *get_varp_from(vimoption_T *p, buf_T *buf, win_T *win)
     return &(win->w_p_sms);
   case kOptWrap:
     return &(win->w_p_wrap);
+  case kOptWrapwidth:
+    return &(win->w_p_wrapwidth);
   case kOptLinebreak:
     return &(win->w_p_lbr);
   case kOptBreakindent:
@@ -5108,6 +5121,7 @@ void copy_winopt(winopt_T *from, winopt_T *to)
   to->wo_stl = copy_option_val(from->wo_stl);
   to->wo_wbr = copy_option_val(from->wo_wbr);
   to->wo_wrap = from->wo_wrap;
+  to->wo_wrapwidth = from->wo_wrapwidth;
   to->wo_wrap_save = from->wo_wrap_save;
   to->wo_lbr = from->wo_lbr;
   to->wo_bri = from->wo_bri;

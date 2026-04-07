@@ -118,7 +118,7 @@ static int coladvance2(win_T *wp, pos_T *pos, bool addspaces, bool finetune, col
       }
     }
   } else {
-    int width = wp->w_view_width - win_col_off(wp);
+    int width = win_wrap_text_width(wp);
     int csize = 0;
 
     if (finetune
@@ -433,7 +433,7 @@ bool set_leftcol(colnr_T leftcol)
   changed_cline_bef_curs(curwin);
   // TODO(hinidu): I think it should be colnr_T or int, but p_siso is long.
   // Perhaps we can change p_siso to int.
-  int64_t lastcol = curwin->w_leftcol + curwin->w_view_width - win_col_off(curwin) - 1;
+  int64_t lastcol = curwin->w_leftcol + win_wrap_text_width(curwin) - 1;
   validate_virtcol(curwin);
 
   bool retval = false;

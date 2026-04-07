@@ -1631,15 +1631,16 @@ bool mouse_comp_pos(win_T *win, int *rowp, int *colp, linenr_T *lnump)
     }
 
     if (win->w_skipcol > 0 && lnum == win->w_topline) {
-      int width1 = win->w_view_width - win_col_off(win);
+      int width1 = win_wrap_text_width(win);
 
       if (width1 > 0) {
         int skip_lines = 0;
+        int width2 = win_wrap_width2(win);
 
         // Adjust for 'smoothscroll' clipping the top screen lines.
         // A similar formula is used in curs_columns().
         if (win->w_skipcol > width1) {
-          skip_lines = (win->w_skipcol - width1) / (width1 + win_col_off2(win)) + 1;
+          skip_lines = (win->w_skipcol - width1) / width2 + 1;
         } else if (win->w_skipcol > 0) {
           skip_lines = 1;
         }

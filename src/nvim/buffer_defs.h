@@ -186,6 +186,8 @@ typedef struct {
 #define w_p_scb_save w_onebuf_opt.wo_scb_save
   int wo_wrap;
 #define w_p_wrap w_onebuf_opt.wo_wrap   // 'wrap'
+  OptInt wo_wrapwidth;
+#define w_p_wrapwidth w_onebuf_opt.wo_wrapwidth  // 'wrapwidth'
   int wo_wrap_save;             // 'wrap' state saved for diff mode
 #define w_p_wrap_save w_onebuf_opt.wo_wrap_save
   char *wo_cocu;                 // 'concealcursor'

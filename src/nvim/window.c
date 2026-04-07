@@ -6942,13 +6942,13 @@ void scroll_to_fraction(win_T *wp, int prev_height)
       // Make cursor line the first line in the window.  If not enough
       // room use w_skipcol;
       wp->w_wrow = line_size;
-      if (wp->w_wrow >= wp->w_view_height
-          && (wp->w_view_width - win_col_off(wp)) > 0) {
-        wp->w_skipcol += wp->w_view_width - win_col_off(wp);
+      int width1 = win_wrap_text_width(wp);
+      int width2 = win_wrap_width2(wp);
+      if (wp->w_wrow >= wp->w_view_height && width1 > 0) {
+        wp->w_skipcol += width1;
         wp->w_wrow--;
         while (wp->w_wrow >= wp->w_view_height) {
-          wp->w_skipcol += wp->w_view_width - win_col_off(wp)
-                           + win_col_off2(wp);
+          wp->w_skipcol += width2;
           wp->w_wrow--;
         }
       }

@@ -1472,8 +1472,8 @@ static void win_update(win_T *wp)
   // width.
   if (wp->w_skipcol > 0 && wp->w_view_width > win_col_off(wp)) {
     int w = 0;
-    int width1 = wp->w_view_width - win_col_off(wp);
-    int width2 = width1 + win_col_off2(wp);
+    int width1 = win_wrap_text_width(wp);
+    int width2 = win_wrap_width2(wp);
     int add = width1;
 
     while (w < wp->w_skipcol) {

@@ -60,6 +60,7 @@ local options_list = {
     { 'smoothscroll', N_ 'scroll by screen line' },
     { 'scrolloff', N_ 'number of screen lines to show around the cursor' },
     { 'wrap', N_ 'long lines wrap' },
+    { 'wrapwidth', N_ 'maximum text width used for wrapping long lines' },
     { 'linebreak', N_ "wrap long lines at a character in 'breakat'" },
     { 'breakindent', N_ 'preserve indentation in wrapped text' },
     { 'breakindentopt', N_ 'adjust breakindent behaviour' },

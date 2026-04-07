@@ -2769,9 +2769,10 @@ static int vgetorpeek(bool advance)
                   ci = utfc_next(ci);
                 }
 
+                int wrap_width = win_wrap_width(curwin);
                 curwin->w_wrow = curwin->w_cline_row
-                                 + curwin->w_wcol / curwin->w_view_width;
-                curwin->w_wcol %= curwin->w_view_width;
+                                 + curwin->w_wcol / wrap_width;
+                curwin->w_wcol %= wrap_width;
                 curwin->w_wcol += win_col_off(curwin);
                 col = 0;  // no correction needed
               } else {
